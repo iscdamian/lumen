@@ -2,7 +2,7 @@
 
 Fully automatic, **unauthenticated** Lumen screen sharing on a trusted LAN.
 After installation, the Mac user logs in and another device can open
-`http://<en1-ip>:3131` to watch the screen immediately — **zero
+`http://<en0-ip>:3131` to watch the screen immediately — **zero
 confirmations, no QR, no PIN, no password**.
 
 > ⚠️ **Security boundary.** This grants screen access to *anyone who can
@@ -16,7 +16,7 @@ confirmations, no QR, no PIN, no password**.
 | Requirement | How |
 |---|---|
 | Start at login | per-user **LaunchAgent** (`RunAtLoad`), runs in the GUI/Aqua session for ScreenCaptureKit |
-| Pick `en1` automatically | `lumen serve --interface en1` resolves the interface's current IPv4, prefers `192.168.188.127`, waits out DHCP/link bring-up, never shows a menu |
+| Pick `en0` automatically | `lumen serve --interface en0` resolves the interface's current IPv4, waits out DHCP/link bring-up, never shows a menu |
 | No auth | `--auth-mode none` — no approval, QR, pairing code, enrollment, cookie, or token; every viewer is admitted |
 | Bind to the LAN interface only | server binds the interface IP, not all interfaces |
 | Multiple viewers | supported |
@@ -59,7 +59,7 @@ Edit `~/Library/Application Support/lumen-autoshare/config.env`, then
 `./restart.sh`:
 
 ```sh
-LUMEN_INTERFACE="en1"          # interface to bind to
+LUMEN_INTERFACE="en0"          # interface to bind to
 LUMEN_PORT="3131"              # HTTP/WebRTC port
 LUMEN_RESTART_INTERVAL="1800"  # hard process lifetime (seconds) = 30 min
 LUMEN_SHUTDOWN_GRACE="10"      # seconds before SIGKILL
@@ -86,7 +86,7 @@ lumen serve --interface "$LUMEN_INTERFACE" --port "$LUMEN_PORT" \
 Example:
 
 ```text
-[2025-01-01 00:00:00] Supervisor started (interface=en1 port=3131 restart=1800s grace=10s)
+[2025-01-01 00:00:00] Supervisor started (interface=en0 port=3131 restart=1800s grace=10s)
 [2025-01-01 00:00:00] Lumen started (pid 5123); scheduled restart in 1800s
 [2025-01-01 00:30:00] Scheduled restart initiated (lifetime reached 1800s)
 [2025-01-01 00:30:00] Terminating Lumen (pid 5123): SIGINT, grace 10s

@@ -26,11 +26,6 @@ use lumen_session::network::{self, LanInterface};
 use lumen_session::session::{DEFAULT_PORT, SessionConfig, SessionInfo};
 use lumen_session::start_session;
 
-/// The `.127` address the deployment expects `en1` to hold; preferred when
-/// it is still assigned, but never required (DHCP may reassign it).
-const EXPECTED_EN1_ADDRESS: std::net::IpAddr =
-  std::net::IpAddr::V4(std::net::Ipv4Addr::new(192, 168, 188, 127));
-
 /// How long to keep retrying a named interface that has no address yet
 /// (DHCP still negotiating, link coming up at login). Prevents a crash
 /// loop at boot while still failing eventually if the NIC never appears.
@@ -63,13 +58,13 @@ pub fn run(args: ServeArgs) -> anyhow::Result<()> {
   runtime.block_on(serve(args))
 }
 
-/// Resolve a named interface (e.g. `en1`) to its current address without
+/// Resolve a named interface (e.g. `en0`) to its current address without
 /// any prompt, retrying briefly while the link/DHCP comes up at login.
 fn resolve_named_interface(name: &str) -> anyhow::Result<LanInterface> {
   let deadline = std::time::Instant::now() + INTERFACE_WAIT;
   loop {
     let interfaces = network::discover()?;
-    match network::select_named(&interfaces, name, Some(EXPECTED_EN1_ADDRESS)) {
+    match network::select_named(&interfaces, name, None) {
       Ok(iface) => return Ok(iface),
       Err(e) if std::time::Instant::now() < deadline => {
         tracing::warn!("{e}; waiting for the interface to come up...");
